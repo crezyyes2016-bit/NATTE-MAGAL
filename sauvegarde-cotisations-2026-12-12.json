@@ -1,0 +1,224 @@
+{
+  "members": [
+    {
+      "id": "6bd71d56-7caf-4ba1-88f0-884311305363",
+      "name": "Mar Ndiaye",
+      "phone": "770659840",
+      "createdAt": 1797018611637
+    },
+    {
+      "id": "7a2c5188-1180-42e0-b42e-4fd9dd68d600",
+      "name": "Ya Boussou Ngom",
+      "phone": "787427024",
+      "createdAt": 1797019234872
+    },
+    {
+      "id": "7184e31b-ef8d-435e-8f79-ce3b086ae5ea",
+      "name": "Khadim  Ndiaye",
+      "phone": "783780553",
+      "createdAt": 1797019475505
+    },
+    {
+      "id": "4ab44e98-09a6-4338-a67e-8f21f96ecf69",
+      "name": "Khady Gueye",
+      "phone": "768244106",
+      "createdAt": 1797019696801
+    },
+    {
+      "id": "d883e9e8-8d9e-4c3d-886d-da6b6f647d12",
+      "name": "Nabou Sarr",
+      "phone": "777987038",
+      "createdAt": 1797019865283
+    },
+    {
+      "id": "d31de7b7-6a37-4527-beed-a30706ffb7ca",
+      "name": "Cheikh Niang",
+      "phone": "",
+      "createdAt": 1797019932120
+    }
+  ],
+  "payments": [
+    {
+      "id": "36eec381-4064-495c-8cbe-014a148b2a8b",
+      "no": "RC-2026-0001",
+      "memberId": "6bd71d56-7caf-4ba1-88f0-884311305363",
+      "date": "2026-11-10",
+      "period": "2026-10",
+      "due": "Mois complet",
+      "amount": 15000,
+      "method": "Espèces",
+      "reference": "",
+      "createdAt": 1797018699820
+    },
+    {
+      "id": "9e13cc4a-552f-454a-86d9-6d4f4de62026",
+      "no": "RC-2026-0002",
+      "memberId": "6bd71d56-7caf-4ba1-88f0-884311305363",
+      "date": "2026-12-10",
+      "period": "2026-11",
+      "due": "Mois complet",
+      "amount": 15000,
+      "method": "Espèces",
+      "reference": "",
+      "createdAt": 1797019123779
+    },
+    {
+      "id": "c54845b3-a878-4ad8-90cd-6403897a1163",
+      "no": "RC-2026-0003",
+      "memberId": "7a2c5188-1180-42e0-b42e-4fd9dd68d600",
+      "date": "2026-10-10",
+      "period": "2026-10",
+      "due": "Mois complet",
+      "amount": 15000,
+      "method": "Espèces",
+      "reference": "",
+      "createdAt": 1797019297051
+    },
+    {
+      "id": "8c5d91fa-fb7b-4032-803b-8c0b022273ff",
+      "no": "RC-2026-0004",
+      "memberId": "7a2c5188-1180-42e0-b42e-4fd9dd68d600",
+      "date": "2026-11-10",
+      "period": "2026-11",
+      "due": "Mois complet",
+      "amount": 15000,
+      "method": "Espèces",
+      "reference": "",
+      "createdAt": 1797019332602
+    },
+    {
+      "id": "f6f4dcff-802d-46d3-bbb0-72f293ff8cfc",
+      "no": "RC-2026-0005",
+      "memberId": "7a2c5188-1180-42e0-b42e-4fd9dd68d600",
+      "date": "2026-12-10",
+      "period": "2026-12",
+      "due": "Mois complet",
+      "amount": 15000,
+      "method": "Espèces",
+      "reference": "",
+      "createdAt": 1797019357279
+    },
+    {
+      "id": "8cec2b9d-96e6-4756-8926-b1a71e41280a",
+      "no": "RC-2027-0006",
+      "memberId": "7a2c5188-1180-42e0-b42e-4fd9dd68d600",
+      "date": "2027-01-10",
+      "period": "2027-01",
+      "due": "Mois complet",
+      "amount": 10000,
+      "method": "Espèces",
+      "reference": "",
+      "createdAt": 1797019398707
+    },
+    {
+      "id": "51fa5cc8-2376-47c0-a460-cf0326f3e977",
+      "no": "RC-2026-0007",
+      "memberId": "7184e31b-ef8d-435e-8f79-ce3b086ae5ea",
+      "date": "2026-10-30",
+      "period": "2026-10",
+      "due": "Mois complet",
+      "amount": 15000,
+      "method": "Espèces",
+      "reference": "",
+      "createdAt": 1797019567467
+    },
+    {
+      "id": "f8d5b0bb-9454-4f3b-a632-d33cf9dda704",
+      "no": "RC-2026-0008",
+      "memberId": "7184e31b-ef8d-435e-8f79-ce3b086ae5ea",
+      "date": "2026-12-10",
+      "period": "2026-11",
+      "due": "Mois complet",
+      "amount": 15000,
+      "method": "Espèces",
+      "reference": "",
+      "createdAt": 1797019611022
+    },
+    {
+      "id": "786f735f-4de4-4910-92ec-08c13dfccbc0",
+      "no": "RC-2026-0009",
+      "memberId": "4ab44e98-09a6-4338-a67e-8f21f96ecf69",
+      "date": "2026-10-10",
+      "period": "2026-10",
+      "due": "Mois complet",
+      "amount": 15000,
+      "method": "Espèces",
+      "reference": "",
+      "createdAt": 1797019744793
+    },
+    {
+      "id": "b4508830-5b65-41aa-87a0-19599e4e9d75",
+      "no": "RC-2026-0010",
+      "memberId": "4ab44e98-09a6-4338-a67e-8f21f96ecf69",
+      "date": "2026-10-10",
+      "period": "2026-11",
+      "due": "20",
+      "amount": 10000,
+      "method": "Espèces",
+      "reference": "",
+      "createdAt": 1797019791827
+    },
+    {
+      "id": "01743d54-526f-4efb-be6a-e6ca6d036764",
+      "no": "RC-2026-0012",
+      "memberId": "d883e9e8-8d9e-4c3d-886d-da6b6f647d12",
+      "date": "2026-10-10",
+      "period": "2026-10",
+      "due": "10",
+      "amount": 5000,
+      "method": "Wave",
+      "reference": "",
+      "createdAt": 1797019965063
+    },
+    {
+      "id": "f8443ac3-1018-494e-a91a-21484830007b",
+      "no": "RC-2026-0013",
+      "memberId": "d31de7b7-6a37-4527-beed-a30706ffb7ca",
+      "date": "2026-10-10",
+      "period": "2026-10",
+      "due": "20",
+      "amount": 10000,
+      "method": "Espèces",
+      "reference": "",
+      "createdAt": 1797020010374
+    },
+    {
+      "id": "5a13b2d9-5a38-4e40-be90-3e8a14a7058b",
+      "no": "RC-2026-0014",
+      "memberId": "d31de7b7-6a37-4527-beed-a30706ffb7ca",
+      "date": "2026-10-30",
+      "period": "2026-10",
+      "due": "30",
+      "amount": 5000,
+      "method": "Espèces",
+      "reference": "",
+      "createdAt": 1797020032896
+    },
+    {
+      "id": "fc6a6466-7ae7-4507-ba9b-3a3060eb64ff",
+      "no": "RC-2026-0015",
+      "memberId": "d31de7b7-6a37-4527-beed-a30706ffb7ca",
+      "date": "2026-11-18",
+      "period": "2026-11",
+      "due": "20",
+      "amount": 10000,
+      "method": "Espèces",
+      "reference": "",
+      "createdAt": 1797020067029
+    }
+  ],
+  "org": {
+    "name": "NATTE MAGAL TOUBA",
+    "subtitle": "Lofi Dioxé yaye Borom",
+    "treasurer": "Adama ndiaye",
+    "dueAmount": 5000,
+    "duesPerMonth": 3,
+    "countryCode": "221",
+    "waSender": "",
+    "waTemplateReceipt": "Bonjour {nom},\n\nVotre cotisation a bien été enregistrée.\n\nReçu n° : {recu}\nDate : {date}\nMois : {mois}\nÉchéance : {echeance}\nMontant : {montant} ({montant_lettres})\nMode : {mode}\n\nCumul versé : {cumul}\n\nMerci pour votre engagement.\n{org}",
+    "waTemplateReminder": "Bonjour {nom},\n\nSauf erreur de notre part, la cotisation de {mois} n'est pas encore complète.\n\nAttendu : {attendu}\nVersé : {verse}\nReste à payer : {reste}\nÉchéances : {echeances}\n\nMerci de régulariser auprès du trésorier.\n{org}"
+  },
+  "meta": {
+    "seq": 15
+  }
+}
