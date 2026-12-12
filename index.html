@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestion des cotisations — registre A4 & reçus A5</title>
+<style>
+:root{
+  --green:#0a7c5a;--green-dark:#075c43;--green-deep:#063f2f;--green-soft:#e7f4ee;
+  --ink:#12352b;--text:#20332c;--muted:#647a71;--line:#e2ebe6;--bg:#f1f6f3;--white:#fff;
+  --danger:#b42318;--danger-soft:#fdf0ee;--warn:#a86a00;--warn-soft:#fff6e5;
+  --shadow:0 1px 2px rgba(16,58,44,.05),0 10px 30px rgba(16,58,44,.07);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--text);font-size:15px;line-height:1.5;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);
+  background-image:radial-gradient(1200px 500px at 15% -10%,#dff1e9 0%,transparent 60%),radial-gradient(900px 400px at 110% 0%,#e6f0ff 0%,transparent 55%);
+  background-attachment:fixed;
+}
+h1,h2,h3{margin:0;color:var(--ink);line-height:1.25}
+p{margin:0}
+button{font:inherit}
+
+/* ---------- header ---------- */
+.top{background:linear-gradient(118deg,#053b2c 0%,#08624a 45%,#0f9b73 100%);color:#fff;padding:26px 20px 30px;position:relative;overflow:hidden}
+.top:after{content:"";position:absolute;inset:auto -60px -140px auto;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.16),transparent 65%)}
+.top-in{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:.5px;backdrop-filter:blur(4px)}
+.top h1{font-size:clamp(20px,2.6vw,27px);color:#fff;letter-spacing:-.3px}
+.top p{opacity:.82;font-size:13.5px;margin-top:4px}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);padding:7px 12px;border-radius:99px;font-size:12.5px;white-space:nowrap}
+
+/* ---------- tabs ---------- */
+.tabs{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tabs-in{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs-in::-webkit-scrollbar{display:none}
+.tab{border:0;background:transparent;color:#4c6159;padding:9px 15px;border-radius:99px;cursor:pointer;font-weight:650;font-size:13.5px;white-space:nowrap;transition:.18s}
+.tab:hover{background:#eef5f1;color:var(--green-dark)}
+.tab.active{background:var(--green);color:#fff;box-shadow:0 6px 16px rgba(10,124,90,.28)}
+
+/* ---------- layout ---------- */
+.container{max-width:1180px;margin:0 auto;padding:24px 20px 46px}
+.view{display:none;animation:up .28s ease}
+.view.active{display:block}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card+.card{margin-top:18px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.card-head h2{font-size:17px}
+.card-head small{color:var(--muted);font-size:12.5px}
+.grid-2{display:grid;grid-template-columns:minmax(290px,.82fr) minmax(0,1.45fr);gap:18px;align-items:start}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.stat small{color:var(--muted);font-size:12px;font-weight:600;display:block;margin-bottom:7px}
+.stat strong{font-size:22px;color:var(--ink);letter-spacing:-.4px}
+
+/* ---------- forms ---------- */
+.field{margin-bottom:11px}
+label{display:block;font-size:12.5px;font-weight:700;color:#3d544b;margin:0 0 5px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cfdcd5;border-radius:9px;background:#fff;color:var(--text);font:inherit;font-size:14px;transition:.15s}
+input:focus,select:focus{outline:3px solid rgba(10,124,90,.16);border-color:var(--green)}
+input[type=file]{padding:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hint{font-size:12px;color:var(--muted);line-height:1.45;margin:8px 0 0}
+.notice{background:var(--green-soft);border-left:3px solid var(--green);color:#1d5f47;font-size:12.5px;padding:10px 12px;border-radius:8px;margin-top:12px;line-height:1.45}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;border-radius:9px;padding:10px 15px;background:var(--green);color:#fff;font-weight:700;font-size:13.5px;cursor:pointer;transition:.16s}
+.btn:hover{filter:brightness(.95);transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn.ghost{background:#eef5f1;color:var(--green-dark)}
+.btn.ghost:hover{background:#e3efe9}
+.btn.line{background:#fff;border-color:#cfdcd5;color:#3d544b}
+.btn.danger{background:var(--danger-soft);color:var(--danger)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:7px}
+.btn.block{width:100%;justify-content:center}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.2px;min-width:600px}
+.tbl th{background:#f7faf8;color:#5b7168;text-align:left;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 11px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px 11px;border-bottom:1px solid #eef4f0;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover{background:#fbfdfc}
+.tbl td strong{color:var(--ink)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#4a6157}
+.empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;background:var(--green-soft);color:#14654a}
+.badge.gray{background:#f0f3f1;color:#5b7168}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.bad{background:var(--danger-soft);color:var(--danger)}
+.chip{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 7px;border-radius:6px;font-size:11px;font-weight:700;background:#f1f4f2;color:#71847b;border:1px solid #e4ebe7}
+.chip.on{background:#e2f5ec;color:#0a7c5a;border-color:#bce6d5}
+
+/* ---------- preview / sheets ---------- */
+.preview-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#eaf1ed;border:1px solid var(--line);border-radius:11px;padding:10px 14px;margin-bottom:14px;font-size:12.5px;color:#4a6157}
+.preview{background:#e7ede9;border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto}
+.zoom-inner{transform-origin:top left;margin:0 auto}
+.sheet{
+  background:#fff;color:#152a22;width:210mm;min-height:297mm;padding:12mm;margin:0 auto 16px;
+  box-shadow:0 6px 26px rgba(10,60,45,.16);display:flex;flex-direction:column;
+  font-family:Arial,Helvetica,sans-serif;font-size:9pt;line-height:1.45;
+}
+.sheet:last-child{margin-bottom:0}
+.sheet.landscape{width:297mm;min-height:210mm}
+.sheet.a5{width:148mm;min-height:210mm;padding:8mm}
+.doc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;border-bottom:.6mm solid var(--green);padding-bottom:3.5mm;margin-bottom:4mm}
+.doc-head .brand{display:flex;gap:3mm;align-items:center}
+.doc-head .mark{width:10mm;height:10mm;border-radius:2.5mm;background:#0a7c5a;color:#fff;display:grid;place-items:center;font-weight:800;font-size:10pt;flex:none}
+.doc-org{font-size:11.5pt;font-weight:800;color:#0b3d2e;letter-spacing:-.2px;line-height:1.2}
+.doc-sub{font-size:7.6pt;color:#5f7a70;margin-top:.6mm;text-transform:none}
+.doc-meta{text-align:right;font-size:7.6pt;color:#43594f;line-height:1.6}
+.doc-meta b{color:#0b3d2e}
+.doc-title{font-size:13pt;font-weight:800;letter-spacing:.6px;color:#0b3d2e;margin-bottom:1mm}
+.doc-lead{font-size:8pt;color:#5f7a70;margin-bottom:3.5mm}
+.doc-foot{margin-top:auto;padding-top:3mm;border-top:.3mm solid #cfdcd5;display:flex;justify-content:space-between;gap:6mm;font-size:7.2pt;color:#6b8078}
+
+table.doc{width:100%;border-collapse:collapse;font-size:8.4pt}
+table.doc th{background:#eef6f2;color:#1c5c46;text-align:left;padding:1.7mm 2mm;border:.25mm solid #cfdcd5;font-size:7.3pt;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+table.doc td{padding:1.5mm 2mm;border:.25mm solid #dbe6e0;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.doc td.wrap{white-space:normal}
+table.doc td.r{text-align:right;font-variant-numeric:tabular-nums}
+table.doc td.c{text-align:center}
+table.doc tr.sub td{background:#f4faf7;font-weight:700;border-top:.4mm solid #9cc9b6}
+table.doc tr.tot td{background:#0a7c5a;color:#fff;font-weight:800;font-size:9pt;border-color:#0a7c5a}
+.doc-section{font-size:9.5pt;font-weight:800;color:#0b3d2e;margin:5mm 0 2mm}
+
+/* receipt */
+.r-head{display:flex;justify-content:space-between;align-items:flex-start;gap:5mm;border-bottom:.5mm solid #0a7c5a;padding-bottom:3mm}
+.r-org{font-size:10.5pt;font-weight:800;color:#0b3d2e;line-height:1.2}
+.r-sub{font-size:7pt;color:#5f7a70;margin-top:.5mm}
+.r-no{text-align:right}
+.r-label{font-size:6.6pt;text-transform:uppercase;letter-spacing:.08em;color:#7b8f87}
+.r-num{font-size:9pt;font-weight:800;color:#0b3d2e;font-family:ui-monospace,Menlo,Consolas,monospace}
+.mark{width:9mm;height:9mm;border-radius:2mm;background:#0a7c5a;color:#fff;display:grid;place-items:center;font-weight:800;font-size:9pt;flex:none}
+.r-title{text-align:center;font-size:12pt;font-weight:800;letter-spacing:2px;color:#0b3d2e;margin:5mm 0 1mm}
+.r-title small{display:block;font-size:7pt;letter-spacing:0;font-weight:600;color:#7b8f87;margin-top:1mm}
+.r-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm 4mm;margin-top:4mm}
+.r-grid .full{grid-column:1/-1}
+.r-grid span{display:block;font-size:6.4pt;text-transform:uppercase;letter-spacing:.07em;color:#849890}
+.r-grid strong{display:block;font-size:8.6pt;color:#12281f;font-weight:700;border-bottom:.2mm dotted #c6d5ce;padding-bottom:.8mm}
+.r-amount{position:relative;margin:4mm 0 0;border:.4mm solid #0a7c5a;border-radius:2mm;padding:3mm 4mm;background:#f3faf7}
+.r-amt-label{font-size:6.6pt;text-transform:uppercase;letter-spacing:.09em;color:#3f6b5b}
+.r-amt{font-size:16pt;font-weight:800;color:#075c43;line-height:1.2;margin-top:.5mm}
+.r-words{font-size:7.6pt;font-style:italic;color:#4a6157;margin-top:1mm}
+.r-sign{display:flex;justify-content:space-between;gap:8mm;margin-top:auto;padding-top:6mm;font-size:7.4pt;color:#4a6157}
+.r-sign div{flex:1;border-top:.25mm solid #b9cdc4;padding-top:1.5mm;text-align:center}
+.r-foot{font-size:6.4pt;color:#8a9a92;text-align:center;margin-top:3mm;border-top:.2mm solid #e2ebe6;padding-top:2mm;line-height:1.5}
+.stamp{position:absolute;right:4mm;top:50%;transform:translateY(-50%) rotate(-9deg);border:.6mm solid #0a7c5a;color:#0a7c5a;font-weight:800;font-size:10pt;letter-spacing:2px;padding:1.2mm 4mm;border-radius:2mm;opacity:.45}
+.r-note{display:flex;gap:4mm;margin-top:3.5mm;padding-top:3mm;border-top:.2mm dashed #d3e0d9}
+.r-note>div{flex:1}
+.r-note span{display:block;font-size:6.2pt;text-transform:uppercase;letter-spacing:.06em;color:#849890;margin-bottom:.6mm}
+.r-note strong{font-size:8.4pt;color:#12281f}
+.sheet.rel{position:relative}
+
+/* ---------- misc ---------- */
+.foot{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 34px}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border:0}
+.kv span{color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input[type=search]{flex:1;min-width:180px}
+.seg{display:inline-flex;background:#eef4f1;border:1px solid var(--line);border-radius:99px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:99px;cursor:pointer;font-size:12.5px;font-weight:650;color:#4c6159}
+.seg button.on{background:#fff;color:var(--green-dark);box-shadow:0 1px 5px rgba(16,58,44,.12)}
+/* ---------- whatsapp ---------- */
+.btn.wa{background:#e6f7ee;color:#0f8a49}
+.btn.wa:hover{background:#d8f1e3}
+.btn.ico{padding:6px;line-height:0;border-radius:7px}
+.btn.ico svg{display:block}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#0d241cbf;z-index:60;padding:16px;overflow:auto}
+.modal-backdrop.open{display:flex;align-items:center;justify-content:center}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:540px;padding:20px;box-shadow:0 24px 70px #0b2e2270;max-height:92vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:2px}
+.modal h2{font-size:17px}
+#waText{min-height:320px;resize:vertical;font-size:13.5px;line-height:1.55}
+.tpl-box{margin:14px 0 0;border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:#fbfdfc}
+.tpl-box summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--green-dark)}
+.tpl-box[open] summary{margin-bottom:10px}
+#printRoot{display:none}
+[hidden]{display:none!important}
+
+@media(max-width:1000px){.grid-2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.row,.row-3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat strong{font-size:19px}.card{padding:16px}.container{padding:16px 14px 36px}}
+
+@media print{
+  html,body{background:#fff!important;margin:0;padding:0}
+  .app{display:none!important}
+  #printRoot{display:block!important}
+  .sheet{width:auto!important;min-height:268mm!important;margin:0!important;padding:0!important;box-shadow:none!important;border:0!important;border-radius:0!important;break-after:page;page-break-after:always}
+  .sheet.a5{min-height:190mm!important}
+  .sheet.landscape{min-height:186mm!important}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+  .sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.doc tr,.keep{break-inside:avoid}
+  .doc-foot{position:static}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <div class="top-in">
+      <div class="brand">
+        <div class="logo">FCFA</div>
+        <div>
+          <h1 id="appTitle">Gestion des cotisations</h1>
+          <p id="appSub">Membres, paiements, reçus A5 et registre A4 prêt à imprimer</p>
+        </div>
+      </div>
+      <div class="tags">
+        <span class="tag" id="tagDue">Échéances : 10 • 20 • 30</span>
+        <span class="tag" id="tagAmount">5 000 F CFA / échéance</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <div class="tabs-in">
+      <button class="tab active" data-view="dashboard">Tableau de bord</button>
+      <button class="tab" data-view="cotisations">Cotisations</button>
+      <button class="tab" data-view="export">Export PDF · A4</button>
+      <button class="tab" data-view="recus">Reçus · A5</button>
+      <button class="tab" data-view="params">Paramètres</button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="view active" id="view-dashboard">
+      <div class="stats">
+        <div class="stat"><small>Membres enregistrés</small><strong id="statMembers">0</strong></div>
+        <div class="stat"><small>Total encaissé</small><strong id="statTotal">0 F CFA</strong></div>
+        <div class="stat"><small>Paiements</small><strong id="statPayments">0</strong></div>
+        <div class="stat"><small id="statMonthLabel">Ce mois-ci</small><strong id="statMonth">0 F CFA</strong></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Enregistrer une cotisation</h2></div>
+          <form id="paymentForm" autocomplete="off">
+            <div class="field">
+              <label for="memberSelect">Membre</label>
+              <select id="memberSelect" required><option value="">Choisir un membre</option></select>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="paymentDate">Date du paiement</label>
+                <input id="paymentDate" type="date" required>
+              </div>
+              <div class="field">
+                <label for="period">Mois concerné</label>
+                <input id="period" type="month" required>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="dueDate">Échéance concernée</label>
+                <select id="dueDate" required>
+                  <option value="10">Le 10 du mois</option>
+                  <option value="20">Le 20 du mois</option>
+                  <option value="30">Le 30 du mois</option>
+                  <option value="Mois complet">Mois complet / autre</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="method">Mode de paiement</label>
+                <select id="method" required>
+                  <option>Wave</option><option>Orange Money</option><option>Free Money</option>
+                  <option>Espèces</option><option>Virement bancaire</option><option>Chèque</option><option>Autre</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="amount">Montant versé (F CFA)</label>
+              <input id="amount" type="number" min="1" step="1" placeholder="5 000" required>
+              <div style="display:flex;gap:6px;margin-top:7px">
+                <button class="btn sm line" type="button" data-quick="5000">5 000</button>
+                <button class="btn sm line" type="button" data-quick="10000">10 000</button>
+                <button class="btn sm line" type="button" data-quick="15000">15 000</button>
+                <button class="btn sm line" type="button" data-quick="30000">30 000</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="reference">Référence / transaction (facultatif)</label>
+              <input id="reference" type="text" placeholder="N° Wave, reçu, remarque…">
+            </div>
+            <div class="actions">
+              <button class="btn" type="submit">Enregistrer & générer le reçu A5</button>
+            </div>
+          </form>
+          <div class="notice">Les données restent dans ce navigateur. Pensez à <b>Sauvegarder</b> (JSON) avant de changer d'appareil.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Membres</h2>
+            <small id="memberHint"></small>
+          </div>
+          <div class="toolbar">
+            <input id="search" type="search" placeholder="Rechercher un membre ou un téléphone…">
+            <button class="btn ghost sm" id="exportCsv" type="button">Exporter CSV</button>
+            <button class="btn ghost sm" id="backup" type="button">Sauvegarder</button>
+            <button class="btn ghost sm" id="restoreBtn" type="button">Importer</button>
+            <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Membre</th><th>Téléphone</th><th class="num">Total cotisé</th><th>Paiements</th><th></th></tr></thead>
+              <tbody id="membersTable"></tbody>
+            </table>
+          </div>
+          <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+          <h3 style="font-size:14px;margin-bottom:10px">Ajouter un membre</h3>
+          <form id="memberForm" autocomplete="off">
+            <div class="row">
+              <div class="field"><label for="memberName">Nom complet</label><input id="memberName" required placeholder="Prénom et nom"></div>
+              <div class="field"><label for="memberPhone">Téléphone</label><input id="memberPhone" placeholder="77 000 00 00"></div>
+            </div>
+            <div class="actions"><button class="btn ghost" type="submit">Ajouter le membre</button></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Situation du mois</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="situationMonth" type="month" style="width:auto">
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Membre</th><th>Échéances couvertes</th><th class="num">Versé</th><th class="num">Attendu</th><th class="num">Reste</th><th>Statut</th><th></th></tr></thead>
+            <tbody id="situationTable"></tbody>
+          </table>
+        </div>
+        <p class="hint">Attendu = <b id="expectedLabel">15 000 F CFA</b> par mois (3 échéances). Modifiable dans Paramètres.</p>
+      </div>
+    </section>
+
+    <!-- ================= COTISATIONS ================= -->
+    <section class="view" id="view-cotisations">
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Toutes les cotisations</h2><small>Journal complet des paiements</small></div>
+          <div class="actions" style="margin:0">
+            <button class="btn ghost sm" id="csvAll" type="button">Exporter CSV</button>
+            <button class="btn sm" type="button" onclick="goExport()">Registre PDF A4</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <input id="paySearch" type="search" placeholder="Rechercher (membre, référence, reçu…)">
+          <input id="payMonth" type="month" style="width:auto" title="Filtrer par mois">
+          <select id="payMember" style="width:auto"><option value="">Tous les membres</option></select>
+          <select id="payMethod" style="width:auto"><option value="">Tous les modes</option></select>
+          <button class="btn line sm" id="payReset" type="button">Réinitialiser</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>N°</th><th>Date</th><th>Reçu</th><th>Membre</th><th>Mois</th><th>Échéance</th><th>Mode</th><th>Réf.</th><th class="num">Montant</th><th></th></tr></thead>
+            <tbody id="paymentsTable"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:13px">
+          <span id="payCountLabel" style="color:var(--muted)"></span>
+          <span>Total affiché : <b id="payTotalLabel">0 F CFA</b></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= EXPORT A4 ================= -->
+    <section class="view" id="view-export">
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Export PDF — registre des cotisations</h2><small>Document A4 paginé, en-tête et totaux automatiques</small></div>
+          <span class="badge">A4</span>
+        </div>
+        <div class="row-3">
+          <div class="field">
+            <label for="expScope">Période</label>
+            <select id="expScope">
+              <option value="all">Toutes les cotisations</option>
+              <option value="month">Un mois précis</option>
+              <option value="year">Une année</option>
+              <option value="range">Intervalle de dates</option>
+            </select>
+          </div>
+          <div class="field" id="expMonthWrap" hidden>
+            <label for="expMonth">Mois</label>
+            <input id="expMonth" type="month">
+          </div>
+          <div class="field" id="expYearWrap" hidden>
+            <label for="expYear">Année</label>
+            <input id="expYear" type="number" min="2000" max="2100" step="1">
+          </div>
+          <div class="field" id="expFromWrap" hidden>
+            <label for="expFrom">Du</label>
+            <input id="expFrom" type="date">
+          </div>
+          <div class="field" id="expToWrap" hidden>
+            <label for="expTo">Au</label>
+            <input id="expTo" type="date">
+          </div>
+          <div class="field">
+            <label for="expMember">Membre</label>
+            <select id="expMember"><option value="">Tous les membres</option></select>
+          </div>
+          <div class="field">
+            <label for="expMethod">Mode de paiement</label>
+            <select id="expMethod"><option value="">Tous les modes</option></select>
+          </div>
+          <div class="field">
+            <label for="expOrientation">Orientation</label>
+            <select id="expOrientation">
+              <option value="portrait">Portrait</option>
+              <option value="landscape">Paysage</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin:4px 0 14px">
+          <label style="display:flex;align-items:center;gap:7px;font-weight:600;margin:0"><input type="checkbox" id="expSynthMembers" checked style="width:auto"> Récapitulatif par membre</label>
+          <label style="display:flex;align-items:center;gap:7px;font-weight:600;margin:0"><input type="checkbox" id="expSynthMethods" checked style="width:auto"> Récapitulatif par mode</label>
+        </div>
+        <div class="actions" style="margin-top:0">
+          <button class="btn" id="printExport" type="button">Exporter en PDF (A4)</button>
+          <button class="btn ghost" id="refreshExport" type="button">Actualiser l'aperçu</button>
+        </div>
+        <div class="notice">Le bouton ouvre la fenêtre d'impression : choisissez <b>Destination → Enregistrer au format PDF</b>. Le format A4, l'orientation et les marges sont déjà configurés — aucune bibliothèque externe n'est nécessaire.</div>
+      </div>
+
+      <div class="card">
+        <div class="preview-bar no-print">
+          <span id="exportSummary">—</span>
+          <span>Aperçu A4</span>
+        </div>
+        <div class="preview" id="exportPreview"><div class="zoom-inner"></div></div>
+      </div>
+    </section>
+
+    <!-- ================= RECUS A5 ================= -->
+    <section class="view" id="view-recus">
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Impression des reçus</h2><small>Chaque reçu tient sur une demi-feuille A5 (148 × 210 mm)</small></div>
+          <span class="badge">A5</span>
+        </div>
+        <div class="seg" style="margin-bottom:14px">
+          <button class="on" data-rmode="single" type="button">Un paiement</button>
+          <button data-rmode="group" type="button">Récapitulatif membre</button>
+          <button data-rmode="batch" type="button">Tous les reçus du mois</button>
+        </div>
+
+        <div id="rmSingle" class="field">
+          <label for="rPayment">Choisir le paiement</label>
+          <select id="rPayment"></select>
+        </div>
+        <div id="rmGroup" class="row" hidden>
+          <div class="field">
+            <label for="rMember">Membre</label>
+            <select id="rMember"></select>
+          </div>
+          <div class="field">
+            <label for="rMemberMonth">Limiter à un mois (facultatif)</label>
+            <input id="rMemberMonth" type="month">
+          </div>
+        </div>
+        <div id="rmBatch" class="field" hidden>
+          <label for="rBatchMonth">Mois à imprimer (un reçu par paiement)</label>
+          <input id="rBatchMonth" type="month">
+        </div>
+
+        <div class="actions" style="margin-top:4px">
+          <button class="btn" id="printReceipts" type="button">Imprimer / PDF (A5)</button>
+          <button class="btn wa" id="waSendReceipt" type="button">Envoyer par WhatsApp</button>
+          <button class="btn ghost" id="refreshReceipts" type="button">Actualiser l'aperçu</button>
+        </div>
+        <div class="notice">Pour un reçu à souche, imprimez sur A5 puis découpez. L'aperçu montre exactement ce qui sortira.</div>
+      </div>
+
+      <div class="card">
+        <div class="preview-bar no-print">
+          <span id="receiptSummary">—</span>
+          <span>Aperçu A5</span>
+        </div>
+        <div class="preview" id="receiptPreview"><div class="zoom-inner"></div></div>
+      </div>
+    </section>
+
+    <!-- ================= PARAMS ================= -->
+    <section class="view" id="view-params">
+      <div class="card">
+        <div class="card-head"><div><h2>Paramètres de l'organisation</h2><small>Ces informations apparaissent sur les reçus et le registre</small></div></div>
+        <div class="row">
+          <div class="field"><label for="orgName">Nom du groupe / association</label><input id="orgName" placeholder="Ex. : Association des jeunes du quartier"></div>
+          <div class="field"><label for="orgSub">Sous-titre / adresse</label><input id="orgSub" placeholder="Ex. : Dakar — Quartier Grand Yoff"></div>
+        </div>
+        <div class="row-3">
+          <div class="field"><label for="orgDue">Cotisation par échéance (F CFA)</label><input id="orgDue" type="number" min="0" step="500"></div>
+          <div class="field"><label for="orgDues">Échéances par mois</label><input id="orgDues" type="number" min="1" max="10" step="1"></div>
+          <div class="field"><label for="orgTreasurer">Nom du trésorier</label><input id="orgTreasurer" placeholder="Ex. : M. Diop"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="orgCountry">Indicatif pays (WhatsApp)</label><input id="orgCountry" inputmode="numeric" placeholder="221"></div>
+          <div class="field"><label for="orgWaSender">Signature des messages</label><input id="orgWaSender" placeholder="La trésorerie"></div>
+        </div>
+        <details class="tpl-box">
+          <summary>Modèles de messages WhatsApp</summary>
+          <div class="field"><label for="tplReceipt">Message envoyé avec un reçu</label><textarea id="tplReceipt" rows="8"></textarea></div>
+          <div class="field"><label for="tplReminder">Message de relance</label><textarea id="tplReminder" rows="8"></textarea></div>
+          <p class="hint">Variables disponibles : <b>{nom}</b> <b>{recu}</b> <b>{date}</b> <b>{mois}</b> <b>{echeance}</b> <b>{montant}</b> <b>{montant_lettres}</b> <b>{mode}</b> <b>{cumul}</b> <b>{attendu}</b> <b>{verse}</b> <b>{reste}</b> <b>{echeances}</b> <b>{org}</b></p>
+        </details>
+        <div class="actions"><button class="btn" id="saveParams" type="button">Enregistrer les paramètres</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><h2>Données</h2><small>Sauvegarde, restauration et nettoyage</small></div></div>
+        <div class="row" style="max-width:640px">
+          <div class="kv"><span>Membres</span><b id="pMembers">0</b></div>
+          <div class="kv"><span>Paiements</span><b id="pPayments">0</b></div>
+        </div>
+        <div class="actions">
+          <button class="btn ghost" id="backup2" type="button">Sauvegarder (JSON)</button>
+          <button class="btn ghost" id="restoreBtn2" type="button">Importer une sauvegarde</button>
+          <button class="btn danger" id="wipe" type="button">Effacer toutes les données</button>
+        </div>
+        <p class="hint">L'import remplace intégralement les données actuelles. Faites une sauvegarde avant.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">Application locale de suivi des cotisations • Montants en francs CFA • Reçus A5 & registre A4</footer>
+</div>
+
+<div class="modal-backdrop" id="waModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h2>Envoyer par WhatsApp</h2><p class="hint" id="waTarget"></p></div>
+      <button class="btn sm line" id="waClose" type="button">Fermer</button>
+    </div>
+    <label for="waText">Message</label>
+    <textarea id="waText" spellcheck="true"></textarea>
+    <div class="actions">
+      <a class="btn" id="waOpen" href="#" target="_blank" rel="noopener">Ouvrir WhatsApp</a>
+      <button class="btn ghost" id="waCopy" type="button">Copier le message</button>
+    </div>
+    <p class="hint">WhatsApp s'ouvre avec le message prérempli ; il reste à appuyer sur « Envoyer ». Pour joindre le reçu PDF, imprimez-le en A5 puis ajoutez le fichier dans la conversation.</p>
+  </div>
+</div>
+
+<div id="printRoot"></div>
+
+<script>
+/* =========================================================
+   Données
+   ========================================================= */
+const KEY = 'cotisations_senegal_v1';
+
+const TPL_RECEIPT = "Bonjour {nom},\n\nVotre cotisation a bien été enregistrée.\n\nReçu n° : {recu}\nDate : {date}\nMois : {mois}\nÉchéance : {echeance}\nMontant : {montant} ({montant_lettres})\nMode : {mode}\n\nMontant total versé : {cumul}\n\nMerci pour votre engagement.\n{org}";
+const TPL_REMINDER = "Bonjour {nom},\n\nSauf erreur de notre part, la cotisation de {mois} n'est pas encore complète.\n\nAttendu : {attendu}\nVersé : {verse}\nReste à payer : {reste}\nÉchéances : {echeances}\n\nMerci de régulariser auprès du trésorier.\n{org}";
+
+const TPL_UPTODATE = "Bonjour {nom},\n\nVotre cotisation de {mois} est à jour : {verse} versés sur {attendu} attendus.\n\nMerci pour votre engagement.\n{org}";
+
+const WA_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2m0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24m4.52-6.17c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.79.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.16 0-.43.06-.65.31-.22.25-.85.84-.85 2.03s.87 2.35 1 2.51c.12.16 1.71 2.61 4.14 3.66.58.25 1.03.4 1.38.51.58.19 1.11.16 1.53.1.47-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.22-.16-.47-.28"/></svg>';
+
+const DEFAULT_ORG = {
+  name: 'Groupe de cotisation',
+  subtitle: 'Suivi des cotisations mensuelles',
+  treasurer: 'Le Trésorier',
+  dueAmount: 5000,
+  duesPerMonth: 3,
+  countryCode: '221',
+  waSender: '',
+  waTemplateReceipt: TPL_RECEIPT,
+  waTemplateReminder: TPL_REMINDER
+};
+let db = { members: [], payments: [], org: { ...DEFAULT_ORG }, meta: { seq: 0 } };
+let ui = { view: 'dashboard', rmode: 'single' };
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => new Intl.NumberFormat('fr-FR').format(Math.round(Number(n) || 0)) + ' F CFA';
+const uid = () => (self.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+const pad = (n, l = 4) => String(n).padStart(l, '0');
+const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const monthISO = () => todayISO().slice(0, 7);
+
+function fmtDate(s) {
+  if (!s) return '—';
+  const d = new Date(String(s).slice(0, 10) + 'T00:00:00');
+  if (isNaN(d)) return String(s);
+  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+function fmtMonthLong(s) {
+  if (!s) return '—';
+  const [y, m] = String(s).split('-');
+  if (!y || !m) return String(s);
+  return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+}
+function fmtMonthShort(s) {
+  if (!s) return '—';
+  const [y, m] = String(s).split('-');
+  if (!y || !m) return String(s);
+  return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
+}
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const dueLong = d => d === 'Mois complet' ? 'Mois complet' : 'Le ' + d + ' du mois';
+const dueShort = d => d === 'Mois complet' ? 'Mensuel' : 'Éch. ' + d;
+const initials = n => (n || 'GC').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+
+/* ---------- montant en lettres ---------- */
+const U = ['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+const TENS = { 2: 'vingt', 3: 'trente', 4: 'quarante', 5: 'cinquante', 6: 'soixante' };
+
+function below100(n) {
+  if (n < 20) return U[n];
+  const t = Math.floor(n / 10), u = n % 10;
+  if (t === 7) return 'soixante-' + (u === 1 ? 'et-onze' : U[10 + u]);
+  if (t === 9) return 'quatre-vingt-' + U[10 + u];
+  if (t === 8) return u === 0 ? 'quatre-vingts' : 'quatre-vingt-' + U[u];
+  const base = TENS[t];
+  if (u === 0) return base;
+  if (u === 1) return base + '-et-un';
+  return base + '-' + U[u];
+}
+function below1000(n) {
+  if (n < 100) return below100(n);
+  const h = Math.floor(n / 100), r = n % 100;
+  let s;
+  if (h === 1) s = 'cent';
+  else s = U[h] + ' cent' + (r === 0 ? 's' : '');
+  return r ? s + ' ' + below100(r) : s;
+}
+function enLettres(n) {
+  n = Math.round(Number(n) || 0);
+  if (n === 0) return 'zéro';
+  if (n < 0) return 'moins ' + enLettres(-n);
+  const parts = [];
+  const millions = Math.floor(n / 1000000);
+  const mille = Math.floor((n % 1000000) / 1000);
+  const reste = n % 1000;
+  if (millions) parts.push(millions === 1 ? 'un million' : below1000(millions) + ' millions');
+  if (mille) parts.push(mille === 1 ? 'mille' : below1000(mille) + ' mille');
+  if (reste) parts.push(below1000(reste));
+  return parts.join(' ');
+}
+function moneyWords(n) {
+  const v = Math.round(Number(n) || 0);
+  return cap(enLettres(v)) + ' ' + (Math.abs(v) === 1 ? 'franc CFA' : 'francs CFA');
+}
+
+/* =========================================================
+   Persistance
+   ========================================================= */
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved && Array.isArray(saved.members) && Array.isArray(saved.payments)) {
+        db.members = saved.members;
+        db.payments = saved.payments;
+        db.org = { ...DEFAULT_ORG, ...(saved.org || {}) };
+        db.meta = saved.meta || { seq: 0 };
+      }
+    }
+  } catch (e) { console.warn('Données illisibles', e); }
+
+  // migration : numéros de reçu + dates de création
+  let seq = Number(db.meta.seq) || 0;
+  const ordered = [...db.payments].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (a.createdAt || 0) - (b.createdAt || 0));
+  ordered.forEach(p => {
+    if (!p.createdAt) p.createdAt = Date.now();
+    if (!p.no) {
+      seq++;
+      p.no = 'RC-' + (String(p.date || '').slice(0, 4) || new Date().getFullYear()) + '-' + pad(seq);
+    }
+  });
+  db.meta.seq = seq;
+}
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(db));
+  renderAll();
+}
+
+/* =========================================================
+   Calculs
+   ========================================================= */
+const memberById = id => db.members.find(m => m.id === id);
+const memberTotal = id => db.payments.filter(p => p.memberId === id).reduce((s, p) => s + Number(p.amount || 0), 0);
+const expectedPerMonth = () => (Number(db.org.dueAmount) || 0) * (Number(db.org.duesPerMonth) || 0);
+const sortedPayments = () => [...db.payments].sort((a, b) => {
+  const d = String(b.date || '').localeCompare(String(a.date || ''));
+  return d !== 0 ? d : (b.createdAt || 0) - (a.createdAt || 0);
+});
+
+/* =========================================================
+   Rendu général
+   ========================================================= */
+function renderAll() {
+  renderHead();
+  renderStats();
+  renderSelects();
+  renderMembers();
+  renderSituation();
+  renderPaymentsTable();
+  renderParamsFields();
+  if (ui.view === 'export') renderExport();
+  if (ui.view === 'recus') renderReceipts();
+}
+
+function renderHead() {
+  $('#appTitle').textContent = db.org.name || 'Gestion des cotisations';
+  $('#appSub').textContent = db.org.subtitle || 'Membres, paiements, reçus et registre';
+  $('#tagDue').textContent = 'Échéances : 10 • 20 • 30';
+  $('#tagAmount').textContent = money(db.org.dueAmount) + ' / échéance';
+  document.title = (db.org.name || 'Cotisations') + ' — registre A4 & reçus A5';
+}
+
+function renderStats() {
+  const month = monthISO();
+  $('#statMembers').textContent = db.members.length;
+  $('#statTotal').textContent = money(db.payments.reduce((s, p) => s + Number(p.amount || 0), 0));
+  $('#statPayments').textContent = db.payments.length;
+  $('#statMonth').textContent = money(db.payments.filter(p => p.period === month).reduce((s, p) => s + Number(p.amount || 0), 0));
+  $('#statMonthLabel').textContent = 'Encaissé — ' + fmtMonthLong(month);
+}
+
+function renderSelects() {
+  const opts = db.members.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+  const cur = $('#memberSelect').value;
+  $('#memberSelect').innerHTML = '<option value="">Choisir un membre</option>' + opts;
+  if (db.members.some(m => m.id === cur)) $('#memberSelect').value = cur;
+
+  const setSel = (el, head, keep) => {
+    if (!el) return;
+    const v = el.value;
+    el.innerHTML = `<option value="">${head}</option>` + opts;
+    if (db.members.some(m => m.id === v)) el.value = v;
+  };
+  setSel($('#expMember'), 'Tous les membres');
+  setSel($('#payMember'), 'Tous les membres');
+  setSel($('#rMember'), 'Choisir un membre');
+
+  const methods = [...new Set(db.payments.map(p => p.method).filter(Boolean))].sort();
+  ['#expMethod', '#payMethod'].forEach(sel => {
+    const el = $(sel); if (!el) return;
+    const v = el.value;
+    el.innerHTML = '<option value="">Tous les modes</option>' + methods.map(m => `<option>${esc(m)}</option>`).join('');
+    if (methods.includes(v)) el.value = v;
+  });
+
+  const pays = sortedPayments();
+  const rp = $('#rPayment');
+  if (rp) {
+    const v = rp.value;
+    rp.innerHTML = pays.length
+      ? pays.map(p => {
+          const m = memberById(p.memberId);
+          return `<option value="${p.id}">${esc(p.no || '')} — ${fmtDate(p.date)} — ${esc(m ? m.name : 'Membre supprimé')} — ${money(p.amount)}</option>`;
+        }).join('')
+      : '<option value="">Aucun paiement enregistré</option>';
+    if (pays.some(p => p.id === v)) rp.value = v;
+  }
+}
+
+function renderMembers() {
+  const q = ($('#search').value || '').toLowerCase().trim();
+  const list = db.members.filter(m => (m.name + ' ' + (m.phone || '')).toLowerCase().includes(q));
+  $('#memberHint').textContent = db.members.length ? db.members.length + ' membre(s)' : '';
+  $('#membersTable').innerHTML = list.length ? list.map(m => {
+    const nb = db.payments.filter(p => p.memberId === m.id).length;
+    return `<tr>
+      <td><strong>${esc(m.name)}</strong></td>
+      <td>${esc(m.phone || '—')}</td>
+      <td class="num">${money(memberTotal(m.id))}</td>
+      <td><span class="badge gray">${nb}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn sm ghost" data-act="group" data-id="${m.id}">Reçu A5</button>
+        <button class="btn sm ico wa" data-act="waRemind" data-id="${m.id}" title="Envoyer un message WhatsApp">${WA_SVG}</button>
+        <button class="btn sm danger" data-act="delMember" data-id="${m.id}">Suppr.</button>
+      </td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="5" class="empty">${db.members.length ? 'Aucun membre ne correspond à la recherche.' : 'Aucun membre enregistré pour le moment.'}</td></tr>`;
+}
+
+function renderSituation() {
+  const month = $('#situationMonth').value || monthISO();
+  const exp = expectedPerMonth();
+  $('#expectedLabel').textContent = money(exp);
+  $('#situationTable').innerHTML = db.members.length ? db.members.map(m => {
+    const pays = db.payments.filter(p => p.memberId === m.id && p.period === month);
+    const paid = pays.reduce((s, p) => s + Number(p.amount || 0), 0);
+    const full = pays.some(p => p.due === 'Mois complet');
+    const dues = ['10', '20', '30'].map(d => {
+      const on = full || pays.some(p => String(p.due) === d);
+      return `<span class="chip ${on ? 'on' : ''}">${d}</span>`;
+    }).join(' ');
+    const rest = Math.max(0, exp - paid);
+    const badge = exp === 0 ? '<span class="badge gray">—</span>'
+      : paid >= exp ? '<span class="badge">À jour</span>'
+      : paid > 0 ? '<span class="badge warn">Partiel</span>'
+      : '<span class="badge bad">Rien versé</span>';
+    return `<tr>
+      <td><strong>${esc(m.name)}</strong></td>
+      <td style="white-space:nowrap">${dues}</td>
+      <td class="num">${money(paid)}</td>
+      <td class="num" style="color:var(--muted)">${money(exp)}</td>
+      <td class="num">${money(rest)}</td>
+      <td>${badge}</td>
+      <td style="width:44px">${rest > 0 ? `<button class="btn sm ico wa" data-act="waRemind" data-id="${m.id}" title="Relancer par WhatsApp">${WA_SVG}</button>` : ''}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7" class="empty">Ajoutez des membres pour suivre la situation.</td></tr>';
+}
+
+function renderPaymentsTable() {
+  const q = ($('#paySearch').value || '').toLowerCase().trim();
+  const month = $('#payMonth').value;
+  const mem = $('#payMember').value;
+  const met = $('#payMethod').value;
+
+  const list = sortedPayments().filter(p => {
+    const m = memberById(p.memberId);
+    if (month && p.period !== month) return false;
+    if (mem && p.memberId !== mem) return false;
+    if (met && p.method !== met) return false;
+    if (q) {
+      const hay = [m ? m.name : '', m ? m.phone : '', p.reference, p.no, p.method, p.period].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const total = list.reduce((s, p) => s + Number(p.amount || 0), 0);
+  $('#payCountLabel').textContent = list.length + ' paiement(s) affiché(s) sur ' + db.payments.length;
+  $('#payTotalLabel').textContent = money(total);
+
+  $('#paymentsTable').innerHTML = list.length ? list.map((p, i) => {
+    const m = memberById(p.memberId);
+    return `<tr>
+      <td class="mono">${i + 1}</td>
+      <td style="white-space:nowrap">${fmtDate(p.date)}</td>
+      <td class="mono">${esc(p.no || '—')}</td>
+      <td><strong>${esc(m ? m.name : 'Membre supprimé')}</strong></td>
+      <td style="white-space:nowrap">${fmtMonthShort(p.period)}</td>
+      <td style="white-space:nowrap">${esc(dueShort(p.due))}</td>
+      <td><span class="badge gray">${esc(p.method || '—')}</span></td>
+      <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.reference || '—')}</td>
+      <td class="num"><strong>${money(p.amount)}</strong></td>
+      <td style="white-space:nowrap">
+        <button class="btn sm ghost" data-act="one" data-id="${p.id}">Reçu</button>
+        <button class="btn sm ico wa" data-act="waReceipt" data-id="${p.id}" title="Envoyer le reçu sur WhatsApp">${WA_SVG}</button>
+        <button class="btn sm danger" data-act="delPayment" data-id="${p.id}">×</button>
+      </td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="10" class="empty">${db.payments.length ? 'Aucune cotisation ne correspond aux filtres.' : 'Aucune cotisation enregistrée.'}</td></tr>`;
+}
+
+function renderParamsFields() {
+  $('#orgName').value = db.org.name || '';
+  $('#orgSub').value = db.org.subtitle || '';
+  $('#orgDue').value = db.org.dueAmount ?? 5000;
+  $('#orgDues').value = db.org.duesPerMonth ?? 3;
+  $('#orgTreasurer').value = db.org.treasurer || '';
+  $('#orgCountry').value = db.org.countryCode || '221';
+  $('#orgWaSender').value = db.org.waSender || '';
+  $('#tplReceipt').value = db.org.waTemplateReceipt || TPL_RECEIPT;
+  $('#tplReminder').value = db.org.waTemplateReminder || TPL_REMINDER;
+  $('#pMembers').textContent = db.members.length;
+  $('#pPayments').textContent = db.payments.length;
+}
+
+/* =========================================================
+   Navigation
+   ========================================================= */
+function showView(v) {
+  ui.view = v;
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
+  $$('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (v === 'export') renderExport();
+  if (v === 'recus') renderReceipts();
+}
+function goExport() { showView('export'); }
+$$('.tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
+
+/* =========================================================
+   Impression
+   ========================================================= */
+function doPrint(html, { size, orientation, margin }) {
+  if (!html || !html.trim()) { alert('Aucun document à imprimer.'); return; }
+  const root = $('#printRoot');
+  root.innerHTML = html;
+  let st = $('#pageStyle');
+  if (!st) { st = document.createElement('style'); st.id = 'pageStyle'; document.head.appendChild(st); }
+  st.textContent = `@page{size:${size} ${orientation};margin:${margin};}`;
+  const done = () => {
+    root.innerHTML = '';
+    window.removeEventListener('afterprint', done);
+  };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => window.print(), 80);
+}
+
+/* =========================================================
+   Export A4
+   ========================================================= */
+function exportParams() {
+  const scope = $('#expScope').value;
+  return {
+    scope,
+    month: $('#expMonth').value,
+    year: $('#expYear').value,
+    from: $('#expFrom').value,
+    to: $('#expTo').value,
+    member: $('#expMember').value,
+    method: $('#expMethod').value,
+    landscape: $('#expOrientation').value === 'landscape',
+    synthMembers: $('#expSynthMembers').checked,
+    synthMethods: $('#expSynthMethods').checked
+  };
+}
+
+function exportList() {
+  const f = exportParams();
+  let list = sortedPayments().filter(p => {
+    const d = String(p.date || '');
+    if (f.scope === 'month' && f.month && p.period !== f.month) return false;
+    if (f.scope === 'year' && f.year && d.slice(0, 4) !== String(f.year)) return false;
+    if (f.scope === 'range') {
+      if (f.from && d < f.from) return false;
+      if (f.to && d > f.to) return false;
+    }
+    if (f.member && p.memberId !== f.member) return false;
+    if (f.method && p.method !== f.method) return false;
+    return true;
+  });
+  list.sort((a, b) => String(a.date).localeCompare(String(b.date)) || (a.createdAt || 0) - (b.createdAt || 0));
+  return list;
+}
+
+function exportPeriodLabel() {
+  const f = exportParams();
+  if (f.scope === 'month' && f.month) return 'Mois de ' + fmtMonthLong(f.month);
+  if (f.scope === 'year' && f.year) return 'Année ' + f.year;
+  if (f.scope === 'range') {
+    if (f.from && f.to) return 'Du ' + fmtDate(f.from) + ' au ' + fmtDate(f.to);
+    if (f.from) return 'À partir du ' + fmtDate(f.from);
+    if (f.to) return 'Jusqu\'au ' + fmtDate(f.to);
+  }
+  return 'Toutes les cotisations enregistrées';
+}
+
+const chunk = (arr, n) => {
+  const out = [];
+  for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n));
+  return out;
+};
+
+function sheetHead(compact) {
+  const o = db.org;
+  if (compact) {
+    return `<div class="doc-head" style="border-bottom-width:.3mm;margin-bottom:3mm">
+      <div class="brand"><div class="mark">${esc(initials(o.name))}</div>
+        <div><div class="doc-org" style="font-size:9pt">${esc(o.name)}</div>
+        <div class="doc-sub">Registre des cotisations (suite)</div></div></div>
+      <div class="doc-meta">Édité le <b>${fmtDate(todayISO())}</b></div>
+    </div>`;
+  }
+  return `<div class="doc-head">
+    <div class="brand"><div class="mark">${esc(initials(o.name))}</div>
+      <div><div class="doc-org">${esc(o.name)}</div>
+      <div class="doc-sub">${esc(o.subtitle || 'Suivi des cotisations')}</div></div></div>
+    <div class="doc-meta">Édité le <b>${fmtDate(todayISO())}</b><br>${esc(exportPeriodLabel())}</div>
+  </div>`;
+}
+
+function renderExport() {
+  const list = exportList();
+  const landscape = $('#expOrientation').value === 'landscape';
+  const perPage = landscape ? 20 : 27;
+  const total = list.reduce((s, p) => s + Number(p.amount || 0), 0);
+  const pages = [];
+  const f = exportParams();
+  const synthOn = !!(f.synthMembers || f.synthMethods);
+  const groups = chunk(list, perPage);
+  const totalPages = groups.length + (synthOn && list.length ? 1 : 0);
+
+  const headCols = `<colgroup>
+    <col style="width:7mm"><col style="width:18mm"><col style="width:21mm"><col><col style="width:17mm">
+    <col style="width:15mm"><col style="width:19mm"><col style="width:22mm"><col style="width:22mm">
+  </colgroup>`;
+  const thead = `<thead><tr>
+    <th class="c">N°</th><th>Date</th><th>Reçu n°</th><th>Membre</th><th>Mois</th>
+    <th>Échéance</th><th>Mode</th><th>Réf.</th><th style="text-align:right">Montant</th>
+  </tr></thead>`;
+
+  if (!list.length) {
+    pages.push(`<div class="sheet ${landscape ? 'landscape' : ''}">
+      ${sheetHead(false)}
+      <div class="doc-title">REGISTRE DES COTISATIONS</div>
+      <div class="doc-lead">${esc(exportPeriodLabel())}</div>
+      <p style="padding:14mm 0;text-align:center;color:#7b8f87;font-size:9pt">Aucune cotisation sur cette période.</p>
+      <div class="doc-foot"><span>${esc(db.org.name)}</span><span>Page 1 / 1</span></div>
+    </div>`);
+  } else {
+    let index = 0;
+    groups.forEach((rows, gi) => {
+      const isLast = gi === groups.length - 1;
+      const subTotal = rows.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const body = rows.map(p => {
+        index++;
+        const m = memberById(p.memberId);
+        return `<tr>
+          <td class="c">${index}</td>
+          <td>${fmtDate(p.date)}</td>
+          <td style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:7.4pt">${esc(p.no || '—')}</td>
+          <td>${esc(m ? m.name : 'Membre supprimé')}</td>
+          <td>${fmtMonthShort(p.period)}</td>
+          <td>${esc(dueShort(p.due))}</td>
+          <td>${esc(p.method || '—')}</td>
+          <td style="font-size:7.4pt">${esc(p.reference || '—')}</td>
+          <td class="r">${money(p.amount)}</td>
+        </tr>`;
+      }).join('');
+
+      pages.push(`<div class="sheet ${landscape ? 'landscape' : ''}">
+        ${sheetHead(gi > 0)}
+        ${gi === 0 ? `<div class="doc-title">REGISTRE DES COTISATIONS</div>
+          <div class="doc-lead">${esc(exportPeriodLabel())} — ${list.length} paiement(s)</div>` : ''}
+        <table class="doc">${headCols}${thead}<tbody>${body}</tbody></table>
+        <table class="doc" style="margin-top:2mm">
+          <tbody>
+            <tr class="sub"><td style="text-align:right">Sous-total page</td><td class="r" style="width:26mm">${money(subTotal)}</td></tr>
+            ${isLast ? `<tr class="tot"><td style="text-align:right">TOTAL GÉNÉRAL (${list.length} paiements)</td><td class="r" style="width:26mm">${money(total)}</td></tr>` : ''}
+          </tbody>
+        </table>
+        <div class="doc-foot">
+          <span>${esc(db.org.name)} — registre des cotisations</span>
+          <span>Page ${gi + 1} / ${totalPages}</span>
+        </div>
+      </div>`);
+    });
+  }
+
+  // --- pages de synthèse ---
+  if (list.length && (f.synthMembers || f.synthMethods)) {
+    const byMember = db.members.map(m => {
+      const ps = list.filter(p => p.memberId === m.id);
+      return { m, nb: ps.length, total: ps.reduce((s, p) => s + Number(p.amount || 0), 0) };
+    }).filter(x => x.nb > 0).sort((a, b) => b.total - a.total);
+
+    const byMethod = {};
+    list.forEach(p => {
+      const k = p.method || 'Autre';
+      byMethod[k] = byMethod[k] || { nb: 0, total: 0 };
+      byMethod[k].nb++;
+      byMethod[k].total += Number(p.amount || 0);
+    });
+
+    let blocks = '';
+    if (f.synthMembers) {
+      blocks += `<div class="doc-section">Récapitulatif par membre</div>
+      <table class="doc"><colgroup><col><col style="width:38mm"><col style="width:26mm"><col style="width:30mm"></colgroup>
+        <thead><tr><th>Membre</th><th>Téléphone</th><th class="c">Paiements</th><th style="text-align:right">Total cotisé</th></tr></thead>
+        <tbody>${byMember.map(x => `<tr><td>${esc(x.m.name)}</td><td>${esc(x.m.phone || '—')}</td><td class="c">${x.nb}</td><td class="r">${money(x.total)}</td></tr>`).join('')}
+        <tr class="sub"><td colspan="2">Total</td><td class="c">${list.length}</td><td class="r">${money(total)}</td></tr></tbody>
+      </table>`;
+    }
+    if (f.synthMethods) {
+      blocks += `<div class="doc-section">Récapitulatif par mode de paiement</div>
+      <table class="doc"><colgroup><col><col style="width:26mm"><col style="width:32mm"></colgroup>
+        <thead><tr><th>Mode</th><th class="c">Paiements</th><th style="text-align:right">Montant</th></tr></thead>
+        <tbody>${Object.entries(byMethod).sort((a, b) => b[1].total - a[1].total).map(([k, v]) =>
+          `<tr><td>${esc(k)}</td><td class="c">${v.nb}</td><td class="r">${money(v.total)}</td></tr>`).join('')}
+        <tr class="tot"><td>Total</td><td class="c">${list.length}</td><td class="r">${money(total)}</td></tr></tbody>
+      </table>`;
+    }
+
+    pages.push(`<div class="sheet ${landscape ? 'landscape' : ''}">
+      ${sheetHead(true)}
+      <div class="doc-title">SYNTHÈSE</div>
+      <div class="doc-lead">${esc(exportPeriodLabel())} — ${list.length} paiement(s) — ${money(total)}</div>
+      ${blocks}
+      <div class="doc-foot"><span>${esc(db.org.name)}</span><span>Page ${totalPages} / ${totalPages}</span></div>
+    </div>`);
+  }
+
+  $('#exportPreview .zoom-inner').innerHTML = pages.join('');
+  $('#exportSummary').textContent = `${list.length} paiement(s) • ${money(total)} • ${exportPeriodLabel()}` + (landscape ? ' • paysage' : ' • portrait');
+  fitZoom('#exportPreview');
+}
+
+function printExport() {
+  const html = $('#exportPreview .zoom-inner').innerHTML;
+  const landscape = $('#expOrientation').value === 'landscape';
+  doPrint(html, { size: 'A4', orientation: landscape ? 'landscape' : 'portrait', margin: '12mm' });
+}
+
+/* =========================================================
+   Reçus A5
+   ========================================================= */
+function receiptHeader(p) {
+  const o = db.org;
+  return `<div class="r-head">
+    <div class="brand"><div class="mark">${esc(initials(o.name))}</div>
+      <div><div class="r-org">${esc(o.name)}</div><div class="r-sub">${esc(o.subtitle || 'Cotisations mensuelles')}</div></div></div>
+    <div class="r-no"><div class="r-label">Reçu n°</div><div class="r-num">${esc(p.no || '—')}</div></div>
+  </div>`;
+}
+
+function receiptFoot(p) {
+  return `<div class="r-foot">Reçu délivré le ${fmtDate(p.date)} • ${esc(db.org.name)}<br>Ce reçu atteste du paiement des cotisations indiquées ci-dessus. Conservez-le comme justificatif.</div>`;
+}
+
+function singleReceipt(p) {
+  const m = memberById(p.memberId);
+  const total = m ? memberTotal(m.id) : (Number(p.amount) || 0);
+  const nb = m ? db.payments.filter(x => x.memberId === m.id).length : 1;
+  const name = m ? m.name : 'Membre supprimé';
+  const phone = m ? (m.phone || 'Non renseigné') : '—';
+  return `<div class="sheet a5 rel">
+    ${receiptHeader(p)}
+    <div class="r-title">REÇU DE COTISATION<small>Justificatif de paiement</small></div>
+    <div class="r-grid">
+      <div><span>Reçu de</span><strong>${esc(name)}</strong></div>
+      <div><span>Téléphone</span><strong>${esc(phone)}</strong></div>
+      <div><span>Date du versement</span><strong>${fmtDate(p.date)}</strong></div>
+      <div><span>Mois concerné</span><strong>${esc(fmtMonthLong(p.period))}</strong></div>
+      <div><span>Échéance</span><strong>${esc(dueLong(p.due))}</strong></div>
+      <div><span>Mode de paiement</span><strong>${esc(p.method || '—')}</strong></div>
+    </div>
+    <div class="r-amount">
+      <div class="r-amt-label">Montant reçu</div>
+      <div class="r-amt">${money(p.amount)}</div>
+      <div class="r-words">${esc(moneyWords(p.amount))}</div>
+      <div class="stamp">PAYÉ</div>
+    </div>
+    <div class="r-note">
+      <div><span>Montant total versé</span><strong>${money(total)}</strong></div>
+      <div><span>Paiements enregistrés</span><strong>${nb}</strong></div>
+    </div>
+    <div class="r-sign"><div>Signature du membre</div><div>${esc(db.org.treasurer || 'Le Trésorier')}</div></div>
+    ${receiptFoot(p)}
+  </div>`;
+}
+
+function groupReceipt(pays, member, monthLabel) {
+  const o = db.org;
+  const total = pays.reduce((s, p) => s + Number(p.amount || 0), 0);
+  const perPage = 9;
+  const groups = chunk(pays, perPage);
+  const ref = pays[0] || { no: '—', date: todayISO() };
+  return groups.map((rows, i) => {
+    const isLast = i === groups.length - 1;
+    const rowsHtml = rows.map((p, k) => `<tr>
+      <td class="c">${i * perPage + k + 1}</td>
+      <td>${fmtDate(p.date)}</td>
+      <td>${esc(fmtMonthShort(p.period))}</td>
+      <td>${esc(dueShort(p.due))}</td>
+      <td>${esc(p.method || '—')}</td>
+      <td class="r">${money(p.amount)}</td>
+    </tr>`).join('');
+    return `<div class="sheet a5 rel">
+      ${receiptHeader({ no: (ref.no || '') + (groups.length > 1 ? '/' + (i + 1) : '') })}
+      <div class="r-title" style="font-size:11pt">REÇU DE COTISATIONS<small>${i > 0 ? 'Détail (suite)' : 'Récapitulatif individuel'}</small></div>
+      ${i === 0 ? `<div class="r-grid" style="margin-top:2mm">
+        <div><span>Reçu de</span><strong>${esc(member.name)}</strong></div>
+        <div><span>Téléphone</span><strong>${esc(member.phone || 'Non renseigné')}</strong></div>
+        <div><span>Période</span><strong>${esc(monthLabel || 'Toutes les cotisations')}</strong></div>
+        <div><span>Nombre de paiements</span><strong>${pays.length}</strong></div>
+      </div>` : ''}
+      <table class="doc" style="margin-top:${i === 0 ? '3mm' : '0'}">
+        <colgroup><col style="width:9mm"><col style="width:22mm"><col><col style="width:20mm"><col style="width:20mm"><col style="width:22mm"></colgroup>
+        <thead><tr><th class="c">N°</th><th>Date</th><th>Mois</th><th>Éch.</th><th>Mode</th><th style="text-align:right">Montant</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      ${isLast ? `<div class="r-amount" style="margin-top:3mm">
+        <div class="r-amt-label">Total des cotisations</div>
+        <div class="r-amt">${money(total)}</div>
+        <div class="r-words">${esc(moneyWords(total))}</div>
+        <div class="stamp">PAYÉ</div>
+      </div>
+      <div class="r-sign"><div>Signature du membre</div><div>${esc(o.treasurer || 'Le Trésorier')}</div></div>` : ''}
+      ${receiptFoot(ref)}
+    </div>`;
+  }).join('');
+}
+
+function renderReceipts() {
+  let html = '', summary = '';
+  const mode = ui.rmode;
+
+  if (mode === 'single') {
+    const p = db.payments.find(x => x.id === $('#rPayment').value);
+    if (p) {
+      html = singleReceipt(p);
+      const m = memberById(p.memberId);
+      summary = `Reçu ${p.no || ''} • ${m ? m.name : '—'} • ${money(p.amount)}`;
+    } else summary = 'Aucun paiement sélectionné.';
+  }
+
+  if (mode === 'group') {
+    const m = memberById($('#rMember').value);
+    const month = $('#rMemberMonth').value;
+    if (m) {
+      const pays = db.payments.filter(p => p.memberId === m.id && (!month || p.period === month))
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      if (pays.length) {
+        html = groupReceipt(pays, m, month ? fmtMonthLong(month) : '');
+        summary = `${pays.length} paiement(s) • ${money(pays.reduce((s, p) => s + Number(p.amount), 0))} • ${m.name}`;
+      } else summary = 'Aucune cotisation pour ce membre sur la période.';
+    } else summary = 'Choisissez un membre.';
+  }
+
+  if (mode === 'batch') {
+    const month = $('#rBatchMonth').value || monthISO();
+    const pays = db.payments.filter(p => p.period === month).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    if (pays.length) {
+      html = pays.map(singleReceipt).join('');
+      summary = `${pays.length} reçu(s) A5 • ${fmtMonthLong(month)} • ${money(pays.reduce((s, p) => s + Number(p.amount), 0))}`;
+    } else summary = 'Aucun paiement pour ce mois.';
+  }
+
+  if (html) {
+    $('#receiptPreview .zoom-inner').innerHTML = html;
+  } else {
+    $('#receiptPreview .zoom-inner').innerHTML = `<div class="sheet a5"><div style="margin:auto;text-align:center;color:#7b8f87;font-size:9pt">${esc(summary)}</div></div>`;
+  }
+  $('#receiptSummary').textContent = summary;
+  fitZoom('#receiptPreview');
+}
+
+function printReceipts() {
+  const html = $('#receiptPreview .zoom-inner').innerHTML;
+  doPrint(html, { size: 'A5', orientation: 'portrait', margin: '8mm' });
+}
+
+/* =========================================================
+   Zoom des aperçus
+   ========================================================= */
+function fitZoom(sel) {
+  const wrap = $(sel);
+  if (!wrap) return;
+  const inner = wrap.querySelector('.zoom-inner');
+  const sheet = inner.querySelector('.sheet');
+  if (!sheet) return;
+  const mm = sheet.classList.contains('landscape') ? 297 : sheet.classList.contains('a5') ? 148 : 210;
+  const widthPx = mm * 3.7795275591;
+  const avail = wrap.clientWidth - 34;
+  const z = Math.max(0.3, Math.min(1, avail / widthPx));
+  inner.style.zoom = z.toFixed(3);
+  inner.style.width = widthPx + 'px';
+}
+window.addEventListener('resize', () => {
+  if (ui.view === 'export') fitZoom('#exportPreview');
+  if (ui.view === 'recus') fitZoom('#receiptPreview');
+});
+
+/* =========================================================
+   Formulaires
+   ========================================================= */
+$('#paymentForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const memberId = $('#memberSelect').value;
+  const amount = Number($('#amount').value);
+  if (!memberId) { alert('Veuillez choisir un membre.'); return; }
+  if (!Number.isFinite(amount) || amount <= 0) { alert('Veuillez saisir un montant valide.'); return; }
+  const date = $('#paymentDate').value || todayISO();
+  db.meta.seq = (Number(db.meta.seq) || 0) + 1;
+  const payment = {
+    id: uid(),
+    no: 'RC-' + date.slice(0, 4) + '-' + pad(db.meta.seq),
+    memberId,
+    date,
+    period: $('#period').value || date.slice(0, 7),
+    due: $('#dueDate').value,
+    amount,
+    method: $('#method').value,
+    reference: $('#reference').value.trim(),
+    createdAt: Date.now()
+  };
+  db.payments.push(payment);
+  save();
+  $('#amount').value = '';
+  $('#reference').value = '';
+  ui.rmode = 'single';
+  $$('[data-rmode]').forEach(b => b.classList.toggle('on', b.dataset.rmode === 'single'));
+  $('#rmSingle').hidden = false; $('#rmGroup').hidden = true; $('#rmBatch').hidden = true;
+  renderSelects();
+  $('#rPayment').value = payment.id;
+  showView('recus');
+});
+
+$('#memberForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#memberName').value.trim();
+  if (!name) return;
+  if (db.members.some(m => m.name.toLowerCase() === name.toLowerCase())) {
+    if (!confirm('Un membre porte déjà ce nom. Ajouter quand même ?')) return;
+  }
+  db.members.push({ id: uid(), name, phone: $('#memberPhone').value.trim(), createdAt: Date.now() });
+  $('#memberForm').reset();
+  save();
+});
+
+$('#search').addEventListener('input', renderMembers);
+['#paySearch', '#payMonth', '#payMember', '#payMethod'].forEach(s => {
+  $(s).addEventListener('input', renderPaymentsTable);
+  $(s).addEventListener('change', renderPaymentsTable);
+});
+$('#payReset').addEventListener('click', () => {
+  $('#paySearch').value = ''; $('#payMonth').value = ''; $('#payMember').value = ''; $('#payMethod').value = '';
+  renderPaymentsTable();
+});
+$('#situationMonth').addEventListener('change', renderSituation);
+$$('[data-quick]').forEach(b => b.addEventListener('click', () => { $('#amount').value = b.dataset.quick; }));
+
+/* --- délégation d'actions --- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const { act, id } = b.dataset;
+
+  if (act === 'delMember') {
+    const m = memberById(id);
+    if (!m) return;
+    if (!confirm(`Supprimer ${m.name} et toutes ses cotisations ?\nCette action est irréversible.`)) return;
+    db.members = db.members.filter(x => x.id !== id);
+    db.payments = db.payments.filter(p => p.memberId !== id);
+    save();
+  }
+
+  if (act === 'delPayment') {
+    const p = db.payments.find(x => x.id === id);
+    if (!p) return;
+    if (!confirm('Supprimer ce paiement ? Le numéro de reçu ne sera pas réutilisé.')) return;
+    db.payments = db.payments.filter(x => x.id !== id);
+    save();
+  }
+
+  if (act === 'group') {
+    ui.rmode = 'group';
+    $$('[data-rmode]').forEach(x => x.classList.toggle('on', x.dataset.rmode === 'group'));
+    $('#rmSingle').hidden = true; $('#rmGroup').hidden = false; $('#rmBatch').hidden = true;
+    renderSelects();
+    $('#rMember').value = id;
+    showView('recus');
+  }
+
+  if (act === 'waReceipt') {
+    const p = db.payments.find(x => x.id === id);
+    if (!p) return;
+    const m = memberById(p.memberId);
+    openWhatsApp(m ? m.name : '', m ? m.phone : '', messageForPayment(p));
+  }
+
+  if (act === 'waRemind') {
+    const m = memberById(id);
+    if (!m) return;
+    const month = $('#situationMonth').value || monthISO();
+    openWhatsApp(m.name, m.phone, messageForReminder(m, month));
+  }
+
+  if (act === 'one') {
+    ui.rmode = 'single';
+    $$('[data-rmode]').forEach(x => x.classList.toggle('on', x.dataset.rmode === 'single'));
+    $('#rmSingle').hidden = false; $('#rmGroup').hidden = true; $('#rmBatch').hidden = true;
+    renderSelects();
+    $('#rPayment').value = id;
+    showView('recus');
+  }
+});
+
+/* =========================================================
+   Export A4 : filtres
+   ========================================================= */
+$('#expScope').addEventListener('change', () => {
+  const v = $('#expScope').value;
+  $('#expMonthWrap').hidden = v !== 'month';
+  $('#expYearWrap').hidden = v !== 'year';
+  $('#expFromWrap').hidden = v !== 'range';
+  $('#expToWrap').hidden = v !== 'range';
+  renderExport();
+});
+['#expMonth', '#expYear', '#expFrom', '#expTo', '#expMember', '#expMethod', '#expOrientation', '#expSynthMembers', '#expSynthMethods']
+  .forEach(s => { $(s).addEventListener('change', renderExport); $(s).addEventListener('input', renderExport); });
+$('#refreshExport').addEventListener('click', renderExport);
+$('#printExport').addEventListener('click', printExport);
+
+/* =========================================================
+   Reçus : contrôles
+   ========================================================= */
+$$('[data-rmode]').forEach(b => b.addEventListener('click', () => {
+  ui.rmode = b.dataset.rmode;
+  $$('[data-rmode]').forEach(x => x.classList.toggle('on', x === b));
+  $('#rmSingle').hidden = ui.rmode !== 'single';
+  $('#rmGroup').hidden = ui.rmode !== 'group';
+  $('#rmBatch').hidden = ui.rmode !== 'batch';
+  renderReceipts();
+}));
+['#rPayment', '#rMember', '#rMemberMonth', '#rBatchMonth'].forEach(s => {
+  $(s).addEventListener('change', renderReceipts);
+  $(s).addEventListener('input', renderReceipts);
+});
+$('#refreshReceipts').addEventListener('click', renderReceipts);
+$('#printReceipts').addEventListener('click', printReceipts);
+
+/* =========================================================
+   Paramètres & données
+   ========================================================= */
+$('#saveParams').addEventListener('click', () => {
+  db.org.name = $('#orgName').value.trim() || 'Groupe de cotisation';
+  db.org.subtitle = $('#orgSub').value.trim();
+  db.org.treasurer = $('#orgTreasurer').value.trim() || 'Le Trésorier';
+  db.org.dueAmount = Math.max(0, Number($('#orgDue').value) || 0);
+  db.org.duesPerMonth = Math.max(1, Number($('#orgDues').value) || 3);
+  db.org.countryCode = ($('#orgCountry').value || '221').replace(/\D/g, '') || '221';
+  db.org.waSender = $('#orgWaSender').value.trim();
+  db.org.waTemplateReceipt = $('#tplReceipt').value.trim() || TPL_RECEIPT;
+  db.org.waTemplateReminder = $('#tplReminder').value.trim() || TPL_REMINDER;
+  save();
+  alert('Paramètres enregistrés.');
+});
+
+function download(blob, name) {
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function exportCsv() {
+  const rows = [['N° reçu', 'Date paiement', 'Membre', 'Téléphone', 'Mois concerné', 'Échéance', 'Montant F CFA', 'Mode', 'Référence']];
+  sortedPayments().forEach(p => {
+    const m = memberById(p.memberId);
+    rows.push([p.no || '', p.date, m ? m.name : '', m ? (m.phone || '') : '', p.period, p.due, p.amount, p.method, p.reference || '']);
+  });
+  const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'cotisations-' + todayISO() + '.csv');
+}
+$('#exportCsv').addEventListener('click', exportCsv);
+$('#csvAll').addEventListener('click', exportCsv);
+
+const doBackup = () => download(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }), 'sauvegarde-cotisations-' + todayISO() + '.json');
+$('#backup').addEventListener('click', doBackup);
+$('#backup2').addEventListener('click', doBackup);
+$('#restoreBtn').addEventListener('click', () => $('#restoreFile').click());
+$('#restoreBtn2').addEventListener('click', () => $('#restoreFile').click());
+$('#restoreFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.members) || !Array.isArray(d.payments)) throw new Error('format');
+    if (!confirm('Remplacer les données actuelles par cette sauvegarde ?')) return;
+    db.members = d.members;
+    db.payments = d.payments;
+    db.org = { ...DEFAULT_ORG, ...(d.org || {}) };
+    db.meta = d.meta || { seq: 0 };
+    save();
+    alert('Sauvegarde importée.');
+  } catch (err) {
+    alert('Fichier de sauvegarde invalide.');
+  }
+  e.target.value = '';
+});
+$('#wipe').addEventListener('click', () => {
+  if (!confirm('Effacer tous les membres et tous les paiements ? Cette action est irréversible.')) return;
+  if (!confirm('Confirmer une seconde fois : toutes les données seront perdues.')) return;
+  db = { members: [], payments: [], org: { ...db.org }, meta: { seq: 0 } };
+  save();
+});
+
+/* =========================================================
+   WhatsApp
+   ========================================================= */
+function waNumber(phone) {
+  let p = String(phone || '').replace(/[^\d+]/g, '');
+  if (!p) return '';
+  if (p.startsWith('00')) p = p.slice(2);
+  p = p.replace(/^\+/, '');
+  const cc = String(db.org.countryCode || '221').replace(/\D/g, '');
+  if (!cc) return p;
+  if (p.startsWith(cc)) return p;
+  p = p.replace(/^0/, '');
+  return cc + p;
+}
+
+function fillTpl(tpl, vars) {
+  return String(tpl || '').replace(/\{(\w+)\}/g, (m, k) =>
+    (vars[k] !== undefined && vars[k] !== null) ? String(vars[k]) : m);
+}
+
+function messageForPayment(p) {
+  const m = memberById(p.memberId);
+  return fillTpl(db.org.waTemplateReceipt || TPL_RECEIPT, {
+    nom: m ? m.name : '',
+    recu: p.no || '—',
+    date: fmtDate(p.date),
+    mois: fmtMonthLong(p.period),
+    echeance: dueLong(p.due),
+    montant: money(p.amount),
+    montant_lettres: moneyWords(p.amount),
+    mode: p.method || '—',
+    cumul: m ? money(memberTotal(m.id)) : money(p.amount),
+    org: db.org.name + (db.org.waSender ? '\n' + db.org.waSender : '')
+  });
+}
+
+function messageForSummary(m, pays, label) {
+  const total = pays.reduce((s, p) => s + Number(p.amount || 0), 0);
+  const last = pays[pays.length - 1] || {};
+  return fillTpl(db.org.waTemplateReceipt || TPL_RECEIPT, {
+    nom: m.name,
+    recu: (last.no || '—') + (pays.length > 1 ? ' (+' + (pays.length - 1) + ')' : ''),
+    date: fmtDate(last.date),
+    mois: label || fmtMonthLong(last.period),
+    echeance: 'Récapitulatif',
+    montant: money(total),
+    montant_lettres: moneyWords(total),
+    mode: pays.length + ' paiement(s)',
+    cumul: money(memberTotal(m.id)),
+    org: db.org.name + (db.org.waSender ? '\n' + db.org.waSender : '')
+  });
+}
+
+function messageForReminder(m, month) {
+  const exp = expectedPerMonth();
+  const pays = db.payments.filter(p => p.memberId === m.id && p.period === month);
+  const paid = pays.reduce((s, p) => s + Number(p.amount || 0), 0);
+  const full = pays.some(p => p.due === 'Mois complet');
+  const ech = ['10', '20', '30'].map(d => d + (full || pays.some(p => String(p.due) === d) ? ' ✓' : ' ✗')).join(' · ');
+  const tpl = (exp > 0 && paid >= exp) ? TPL_UPTODATE : (db.org.waTemplateReminder || TPL_REMINDER);
+  return fillTpl(tpl, {
+    nom: m.name,
+    mois: fmtMonthLong(month),
+    attendu: money(exp),
+    verse: money(paid),
+    reste: money(Math.max(0, exp - paid)),
+    echeances: ech,
+    org: db.org.name + (db.org.waSender ? '\n' + db.org.waSender : '')
+  });
+}
+
+let waTarget = null;
+
+function openWhatsApp(name, phone, text) {
+  const num = waNumber(phone);
+  if (!num) {
+    alert((name || 'Ce membre') + " n'a pas de numéro de téléphone valide.\nAjoutez son numéro dans la fiche du membre, puis réessayez.");
+    return;
+  }
+  waTarget = { num, name };
+  $('#waTarget').innerHTML = '<b>' + esc(name) + '</b> — +' + esc(num) + (String(phone).replace(/\D/g, '') !== num ? ' <span style="color:#849890">(reformaté depuis « ' + esc(phone) + ' »)</span>' : '');
+  $('#waText').value = text;
+  $('#waOpen').href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
+  $('#waModal').classList.add('open');
+  setTimeout(() => $('#waText').focus(), 60);
+}
+
+function closeWhatsApp() {
+  $('#waModal').classList.remove('open');
+  waTarget = null;
+}
+
+$('#waClose').addEventListener('click', closeWhatsApp);
+$('#waModal').addEventListener('click', e => { if (e.target === $('#waModal')) closeWhatsApp(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#waModal').classList.contains('open')) closeWhatsApp(); });
+$('#waText').addEventListener('input', () => {
+  if (waTarget) $('#waOpen').href = 'https://wa.me/' + waTarget.num + '?text=' + encodeURIComponent($('#waText').value);
+});
+$('#waCopy').addEventListener('click', async () => {
+  const ta = $('#waText');
+  try { await navigator.clipboard.writeText(ta.value); }
+  catch (e) { ta.select(); document.execCommand('copy'); }
+  const b = $('#waCopy');
+  b.textContent = 'Copié ✓';
+  setTimeout(() => b.textContent = 'Copier le message', 1600);
+});
+
+$('#waSendReceipt').addEventListener('click', () => {
+  if (ui.rmode === 'single') {
+    const p = db.payments.find(x => x.id === $('#rPayment').value);
+    if (!p) { alert('Sélectionnez d’abord un paiement.'); return; }
+    const m = memberById(p.memberId);
+    openWhatsApp(m ? m.name : '', m ? m.phone : '', messageForPayment(p));
+    return;
+  }
+  if (ui.rmode === 'group') {
+    const m = memberById($('#rMember').value);
+    if (!m) { alert('Sélectionnez d’abord un membre.'); return; }
+    const month = $('#rMemberMonth').value;
+    const pays = db.payments.filter(p => p.memberId === m.id && (!month || p.period === month))
+      .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    if (!pays.length) { alert('Aucune cotisation à envoyer pour ce membre.'); return; }
+    openWhatsApp(m.name, m.phone, messageForSummary(m, pays, month ? fmtMonthLong(month) : ''));
+    return;
+  }
+  alert('Choisissez « Un paiement » ou « Récapitulatif membre » pour envoyer un message individuel.');
+});
+
+/* =========================================================
+   Démarrage
+   ========================================================= */
+load();
+$('#paymentDate').value = todayISO();
+$('#period').value = monthISO();
+$('#situationMonth').value = monthISO();
+$('#rBatchMonth').value = monthISO();
+$('#expMonth').value = monthISO();
+$('#expYear').value = new Date().getFullYear();
+renderAll();
+</script>
+</body>
+</html>
